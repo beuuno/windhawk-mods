@@ -2,7 +2,7 @@
 // @id              audioswap
 // @name            AudioSwap
 // @description     Tray icon to cycle between multiple preferred audio outputs. Supports up to 6 devices with click or scroll to swap.
-// @version         2.4.0
+// @version         2.5.0
 // @author          BlackPaw
 // @github          https://github.com/BlackPaw21
 // @license         MIT
@@ -18,106 +18,35 @@ Instantly cycle between multiple audio output devices from your system tray — 
 
 > Works great alongside **[MicSwitch](https://windhawk.net/mods/microswap)** — the companion mod that brings the same tray experience to microphone input control.
 
-![Settings Dashboard](https://i.imgur.com/gN7yFC0.png)
-
-![Tray Icon](https://i.imgur.com/DbhGcxI.png)
-
 ---
 
 ## How to Use
 
 1. **Open Settings** — Right-click the tray icon and select **Mod Settings** to open the configuration dashboard.
 2. **Assign Devices** — Use the dropdown in each slot to pick a device from the live list of active audio outputs.
-3. **Choose Icons** — Select a preset icon per slot, or click **Browse...** to load a custom `.ico` file.
+3. **Choose Icons** — Select a preset icon, a custom `.ico` file, or a **Segoe Fluent Glyph** (codepoint, e.g. `E767`).
 4. **Choose Mode** — Pick **Click to Swap** (left-click cycles devices) or **Scroll to Swap** (mouse wheel cycles; left-click mutes).
 5. **Set Device Count** — Choose how many slots to cycle through (2–6).
 6. Click **Save and Apply** — the tray icon updates immediately, no restart needed.
 
+### Segoe Fluent Glyph
+
+Select **Segoe Fluent Glyph** in the icon dropdown, then click **Set Glyph...** and enter a hex codepoint
+(e.g. `E767` for speaker, `E8BD` for headphones). Uses the Segoe Fluent Icons font on Windows 11
+(falls back to Segoe MDL2 Assets on Windows 10).
+
 ### Volume Control
 
-- **Scroll wheel** over the tray icon (in Click to Swap mode) adjusts output volume — just like the native Windows sound icon.
-- **Middle-click** the tray icon to open a compact volume slider. Drag or use the arrow keys to adjust output volume live — click anywhere outside or press Escape to close.
-- **Volume Badge** — Check **Show volume badge** in Mod Settings to display a live numeric output volume percentage directly on the tray icon.
-
-### Scroll to Swap mode extras
-
-- **Left-click** mutes the current device. Click again to unmute. The tray tooltip shows *(Muted)* and the icon gains a red dot while active.
-- **Scrolling** to a different device automatically unmutes the previous one before switching.
+- **Scroll wheel** over the tray icon (in Click to Swap mode) adjusts output volume.
+- **Middle-click** the tray icon to open a compact volume slider.
+- **Volume Badge** — optional numeric volume percentage on the tray icon.
 
 ### Device Priority (Advanced Mode)
 
-Enable **Advanced Mode** in the Windhawk settings panel (gear icon → Settings tab) to show the Device Priority section inside Mod Settings.
+Enable **Advanced Mode** in the Windhawk settings panel to show the Device Priority section.
 
-- Rank up to 6 preferred devices in order of priority.
-- When AudioSwap loads, the highest-priority device that is currently connected is automatically placed into a swap slot.
-- Disconnected priority devices are remembered and restored to their slot when reconnected.
-- Each priority entry has its own icon picker.
-
-> The tray tooltip always shows the active device. On first run it reads *"Right-click to configure"* until at least two slots are assigned.
-
----
-
-## Known Bugs
-
-- **Scroll to Swap may not respond over elevated windows** such as Task Manager, Windhawk, or other admin-elevated applications. Switch focus away from the elevated window and scrolling will work normally.
-
----
-
-## Changelog
-
-# 2.4.0
-- **Numeric volume tray badge:** Added an optional numeric output-volume badge on the tray icon (switchable in the dashboard; off by default).
-- **Audio & mute verification:** Verified default-device and mute operations before reporting success; automatic mute cleanup now tracks only changes made during the active session.
-- **Bluetooth auto-reconnect:** Automatically reconnects Bluetooth headphones and audio devices when powered back on without requiring manual re-selection in settings.
-- **Persistent disconnected devices:** Disconnected audio devices are preserved in settings instead of being removed or unselected on save.
-- **Explorer restart recovery:** Tray icon reliably restores after Windows Explorer restarts or taskbar recreation.
-- **Multi-monitor volume slider:** Volume slider popup is properly clamped to the work area bounds of secondary monitors.
-- **Settings window focus:** Clicking "Mod Settings" when the dashboard is already open reliably restores it from minimized state and brings it to the foreground.
-- **Security:** Hardened DLL search paths to prevent library hijacking.
-
-# 2.3.0
-- **New:** Persistent Mute toggle — mute state now survives device cycles.
-- **New:** Live dashboard device list refresh — device changes update the dashboard instantly without needing to reopen it.
-- **Fixed:** Mod no longer crashes on reload or when interacting with the tray icon.
-- **Fixed:** Mod no longer crashes when Windhawk shuts down.
-- **Fixed:** Rare crash when opening the settings dashboard.
-
-# 2.2.0
-- **New:** Native dashboard — right-click → **Mod Settings** (replaces Windhawk YAML panel).
-- **New:** Device Priority panel — rank preferred devices; highest-priority connected device auto-assigned.
-- **New:** Right-click → **Sound Settings...** opens Windows Sound dialog on Playback tab.
-- **New:** Middle-click → compact VolumePopup slider. Drag to adjust volume; click outside or Escape to close.
-- **New:** Scroll wheel over tray icon adjusts volume (Click to Swap mode).
-- **New:** Custom .ico support per slot; also icons from `ddores.dll`.
-- **New:** Advanced Mode toggle in Windhawk settings — shows Device Priority panel.
-- **Fixed:** GUI sizing on high-DPI monitors.
-- **Fixed:** Context menu follows Windows dark/light theme.
-- **Fixed:** Tray icon independent from Windhawk — no longer grouped in taskbar.
-- **Fixed:** Scroll to Swap works after reboot without clicking icon first.
-- **Fixed:** Crash with very long audio device names.
-- **Fixed:** Cycling devices no longer skips first slot.
-
-# 1.3.0
-- Up to 6 devices; scroll-to-swap mode; dynamic right-click menu.
-- Left-click mutes in scroll mode; red dot overlay on tray icon.
-- Cycling auto-unmutes previous device.
-- Inactive/disconnected devices skipped when cycling.
-- Mute state persisted across mod restarts.
-
-# 1.2.0
-- **New:** Can now open WindHawk directly from the icon using right click
-- **New:** Added new icons to select from
-- **Improved:** added icons in the right click menu
-
-# 1.1.0
-- **New:** Right-click context menu — auto-detects all active audio outputs and lets you assign Device 1 and Device 2 directly from a live list. No more typing device names manually.
-- **New:** Device selections persist across restarts.
-- **Improved:** Toggle now matches devices by their unique system ID instead of a name substring search — works correctly regardless of how Windows names your device.
-- **Improved:** Tray tooltip prompts you to configure on first run instead of showing "Unknown Device".
-- **Removed:** Device name text fields from the Settings tab (replaced by the right-click menu).
-
-# 1.0.0
-- Initial release.
+# 2.5.0
+- **New:** Segoe Fluent Glyph option — use a Windows 11 fluent icon glyph (by hex codepoint) as the tray icon.
 */
 // ==/WindhawkModReadme==
 
@@ -319,6 +248,117 @@ int GetIconIndex(PCWSTR s) {
     return 4;
 }
 
+// Parse a Segoe Fluent Icons codepoint from a string (e.g. "E767", "0xE767", "e8bd").
+// Returns 0 on failure.
+static UINT ParseGlyphCodepoint(const WCHAR* s) {
+    if (!s || !s[0]) return 0;
+    while (*s == L' ' || *s == L'\t') s++;
+    if (s[0] == L'0' && (s[1] == L'x' || s[1] == L'X')) s += 2;
+    UINT cp = 0;
+    for (; *s; s++) {
+        WCHAR c = *s;
+        if (c >= L'0' && c <= L'9')      cp = (cp << 4) | (c - L'0');
+        else if (c >= L'a' && c <= L'f') cp = (cp << 4) | (c - L'a' + 10);
+        else if (c >= L'A' && c <= L'F') cp = (cp << 4) | (c - L'A' + 10);
+        else break;
+    }
+    return cp;
+}
+
+// Render a Segoe Fluent Icons glyph into an HICON of the requested size.
+// Caller owns the returned HICON. Returns nullptr on failure.
+static HICON CreateGlyphIcon(UINT codepoint, int size) {
+    if (!codepoint || size < 8) return nullptr;
+
+    HDC hScreen = GetDC(nullptr);
+    if (!hScreen) return nullptr;
+
+    BITMAPINFO bmi = {};
+    bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth       = size;
+    bmi.bmiHeader.biHeight      = -size;   // top-down
+    bmi.bmiHeader.biPlanes      = 1;
+    bmi.bmiHeader.biBitCount    = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+
+    void* pBits = nullptr;
+    HBITMAP hColor = CreateDIBSection(hScreen, &bmi, DIB_RGB_COLORS, &pBits, nullptr, 0);
+    if (!hColor || !pBits) {
+        if (hColor) DeleteObject(hColor);
+        ReleaseDC(nullptr, hScreen);
+        return nullptr;
+    }
+    memset(pBits, 0, size * size * 4);
+
+    HDC hDC = CreateCompatibleDC(hScreen);
+    HBITMAP hOldBmp = (HBITMAP)SelectObject(hDC, hColor);
+
+    // Clear to transparent
+    memset(pBits, 0, size * size * 4);
+
+    // Prefer Segoe Fluent Icons (Win11); fall back to Segoe MDL2 Assets (Win10).
+    HFONT hFont = CreateFontW(
+        -size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+        CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
+        L"Segoe Fluent Icons");
+    if (!hFont) {
+        hFont = CreateFontW(
+            -size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+            CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
+            L"Segoe MDL2 Assets");
+    }
+
+    HICON hResult = nullptr;
+    if (hFont) {
+        HFONT hOldFont = (HFONT)SelectObject(hDC, hFont);
+        SetBkMode(hDC, TRANSPARENT);
+        SetTextColor(hDC, RGB(255, 255, 255));
+
+        WCHAR ch[2] = { (WCHAR)codepoint, 0 };
+        RECT rc = { 0, 0, size, size };
+        DrawTextW(hDC, ch, 1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+        SelectObject(hDC, hOldFont);
+        DeleteObject(hFont);
+
+        // Promote non-zero RGB pixels to fully opaque (GDI leaves alpha=0).
+        DWORD* pixels = (DWORD*)pBits;
+        for (int i = 0; i < size * size; i++) {
+            if (pixels[i] & 0x00FFFFFF)
+                pixels[i] |= 0xFF000000;
+        }
+
+        // 1-bit mask: black where glyph is present.
+        HBITMAP hMask = CreateBitmap(size, size, 1, 1, nullptr);
+        HDC hMaskDC = CreateCompatibleDC(hScreen);
+        HBITMAP hOldMask = (HBITMAP)SelectObject(hMaskDC, hMask);
+        PatBlt(hMaskDC, 0, 0, size, size, WHITENESS);
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                if (pixels[y * size + x] & 0xFF000000)
+                    SetPixel(hMaskDC, x, y, RGB(0, 0, 0));
+            }
+        }
+        SelectObject(hMaskDC, hOldMask);
+        DeleteDC(hMaskDC);
+
+        ICONINFO ii = {};
+        ii.fIcon    = TRUE;
+        ii.hbmColor = hColor;
+        ii.hbmMask  = hMask;
+        hResult = CreateIconIndirect(&ii);
+        DeleteObject(hMask);
+    }
+
+    SelectObject(hDC, hOldBmp);
+    DeleteObject(hColor);
+    DeleteDC(hDC);
+    ReleaseDC(nullptr, hScreen);
+    return hResult;
+}
+
 // ─── Settings dashboard ───────────────────────────────────────────────────────
 
 namespace AudioSwapGui {
@@ -397,15 +437,15 @@ namespace AudioSwapGui {
         L"speaker_normal", L"speaker_square", L"speaker_modern",
         L"speaker_modern_square", L"audio_wave", L"headphones",
         L"headset_gaming", L"headphones_modern", L"headset_modern",
-        L"earphones", L"custom"
+        L"earphones", L"custom", L"glyph"
     };
     static const WCHAR* kIconLabels[] = {
         L"Normal Speaker", L"Square Speaker", L"Modern Speaker",
         L"Modern Square Speaker", L"Audio Wave", L"Headphones",
         L"Gaming Headset", L"Modern Headphones", L"Modern Gaming Headset",
-        L"Earphones", L"Custom Icon..."
+        L"Earphones", L"Custom Icon...", L"Segoe Fluent Glyph"
     };
-    static const int kIconCount = 11;
+    static const int kIconCount = 12;
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -424,9 +464,13 @@ namespace AudioSwapGui {
     // Extract the preview icon for a slot (32px). Caller owns the HICON.
     static HICON LoadSlotPreview(const std::wstring& key, const WCHAR* customPath) {
         HICON h = nullptr;
-        if (key == L"custom" && customPath && customPath[0])
+        if (key == L"custom" && customPath && customPath[0]) {
             h = (HICON)LoadImageW(NULL, customPath, IMAGE_ICON,
                                   kIconSz, kIconSz, LR_LOADFROMFILE);
+        } else if (key == L"glyph" && customPath && customPath[0]) {
+            UINT cp = ParseGlyphCodepoint(customPath);
+            if (cp) h = CreateGlyphIcon(cp, kIconSz);
+        }
         if (!h) ExtractIconExW(g_ddoresDllPath,
                                GetIconIndex(key.empty() ? nullptr : key.c_str()),
                                nullptr, &h, 1);
@@ -470,7 +514,8 @@ namespace AudioSwapGui {
         // x=50 leaves room for the "1st:" etc. rank label to the left of each device combo.
         for (int i = 0; i < MAX_DEVICE_SLOTS; i++) {
             int rowY = PrioRowY(i, d);
-            bool showBrowse = s->advancedMode && (s->prioSlots[i].iconKey == L"custom");
+            bool showBrowse = s->advancedMode &&
+                (s->prioSlots[i].iconKey == L"custom" || s->prioSlots[i].iconKey == L"glyph");
             int iconW = showBrowse ? Sc(106,d) : Sc(158,d);
             SetWindowPos(s->prioSlots[i].hDevCombo,  nullptr, Sc(50,d),  rowY,          Sc(158,d), Sc(200,d), SWP_NOZORDER|SWP_NOACTIVATE);
             SetWindowPos(s->prioSlots[i].hIconCombo, nullptr, Sc(50,d),  rowY+Sc(26,d), iconW,     Sc(200,d), SWP_NOZORDER|SWP_NOACTIVATE);
@@ -500,19 +545,30 @@ namespace AudioSwapGui {
                      SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
+    static bool NeedsBrowse(const std::wstring& key) {
+        return key == L"custom" || key == L"glyph";
+    }
+
+    static void UpdateBrowseButtonText(HWND hBtn, const std::wstring& key) {
+        if (!hBtn) return;
+        SetWindowTextW(hBtn, key == L"glyph" ? L"Set Glyph..." : L"Browse...");
+    }
+
     static void UpdateSlotVisibility(State* s) {
         for (int i = 0; i < 6; i++) {
             bool vis = (i < s->deviceCount);
             ShowWindow(s->slots[i].hDevCombo,  vis ? SW_SHOW : SW_HIDE);
             ShowWindow(s->slots[i].hIconCombo, vis ? SW_SHOW : SW_HIDE);
-            ShowWindow(s->slots[i].hBrowseBtn,
-                       (vis && s->slots[i].iconKey == L"custom") ? SW_SHOW : SW_HIDE);
+            bool showBtn = vis && NeedsBrowse(s->slots[i].iconKey);
+            ShowWindow(s->slots[i].hBrowseBtn, showBtn ? SW_SHOW : SW_HIDE);
+            if (showBtn) UpdateBrowseButtonText(s->slots[i].hBrowseBtn, s->slots[i].iconKey);
         }
         for (int i = 0; i < MAX_DEVICE_SLOTS; i++) {
             ShowWindow(s->prioSlots[i].hDevCombo,  s->advancedMode ? SW_SHOW : SW_HIDE);
             ShowWindow(s->prioSlots[i].hIconCombo, s->advancedMode ? SW_SHOW : SW_HIDE);
-            ShowWindow(s->prioSlots[i].hBrowseBtn,
-                       (s->advancedMode && s->prioSlots[i].iconKey == L"custom") ? SW_SHOW : SW_HIDE);
+            bool showBtn = s->advancedMode && NeedsBrowse(s->prioSlots[i].iconKey);
+            ShowWindow(s->prioSlots[i].hBrowseBtn, showBtn ? SW_SHOW : SW_HIDE);
+            if (showBtn) UpdateBrowseButtonText(s->prioSlots[i].hBrowseBtn, s->prioSlots[i].iconKey);
         }
         LayoutControls(s);
         if (s->hMainWnd) InvalidateRect(s->hMainWnd, nullptr, TRUE);
@@ -775,9 +831,12 @@ namespace AudioSwapGui {
                 SendMessageW(s->prioSlots[i].hIconCombo, CB_SETCURSEL, isel, 0);
                 DarkCombo(s->prioSlots[i].hIconCombo);
 
-                // Browse button (700+i) — visible only when iconKey == "custom"
-                s->prioSlots[i].hBrowseBtn = CreateWindowExW(0, L"BUTTON", L"Browse...",
-                    WS_CHILD|BS_OWNERDRAW|(s->prioSlots[i].iconKey == L"custom" ? WS_VISIBLE : 0),
+                // Browse button (700+i) — visible when iconKey is "custom" or "glyph"
+                bool prioNeedsBrowse = (s->prioSlots[i].iconKey == L"custom" ||
+                                        s->prioSlots[i].iconKey == L"glyph");
+                s->prioSlots[i].hBrowseBtn = CreateWindowExW(0, L"BUTTON",
+                    s->prioSlots[i].iconKey == L"glyph" ? L"Set Glyph..." : L"Browse...",
+                    WS_CHILD|BS_OWNERDRAW|(prioNeedsBrowse ? WS_VISIBLE : 0),
                     0, 0, 10, 10,
                     hWnd, (HMENU)(UINT_PTR)(700+i), hInst, nullptr);
             }
@@ -1014,30 +1073,159 @@ namespace AudioSwapGui {
                 int y = SlotY(slot, d);
                 RECT ir = {sx+Sc(12,d), y+Sc(20,d), sx+Sc(12,d)+Sc(kIconSz,d)+2, y+Sc(20,d)+Sc(kIconSz,d)+2};
                 InvalidateRect(hWnd, &ir, TRUE);
-                UpdateSlotVisibility(s);  // toggles Browse button
+                UpdateSlotVisibility(s);  // toggles Browse / Set Glyph button
 
             } else if (id >= 400 && id < 406) {
-                // Browse for custom .ico
+                // Browse for custom .ico OR set glyph codepoint
                 int slot = id - 400;
-                WCHAR path[MAX_PATH] = {};
-                wcscpy_s(path, s->slots[slot].customPath);
-                WCHAR title[64]; swprintf_s(title, L"Select Icon for Slot %d", slot + 1);
-                OPENFILENAMEW ofn = {sizeof(ofn)};
-                ofn.hwndOwner = hWnd;
-                ofn.lpstrFilter  = L"Icon Files (*.ico)\0*.ico\0All Files (*.*)\0*.*\0";
-                ofn.nFilterIndex = 1;
-                ofn.lpstrFile    = path;
-                ofn.nMaxFile     = MAX_PATH;
-                ofn.lpstrTitle   = title;
-                ofn.Flags = OFN_PATHMUSTEXIST|OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR;
-                if (GetOpenFileNameW(&ofn)) {
-                    wcscpy_s(s->slots[slot].customPath, path);
-                    RefreshPreview(s, slot);
-                    UINT d = s->dpi;
-                    int sx = s->advancedMode ? SlotsX(d) : 0;
-                    int y = SlotY(slot, d);
-                    RECT ir = {sx+Sc(12,d), y+Sc(20,d), sx+Sc(12,d)+Sc(kIconSz,d)+2, y+Sc(20,d)+Sc(kIconSz,d)+2};
-                    InvalidateRect(hWnd, &ir, TRUE);
+                if (s->slots[slot].iconKey == L"glyph") {
+                    // Prompt for Segoe Fluent Icons codepoint (hex)
+                    WCHAR buf[32] = {};
+                    wcscpy_s(buf, s->slots[slot].customPath);
+                    // Simple input via a tiny modal-like prompt using InputBox-style MessageBox is limited;
+                    // use a temporary edit dialog via GetOpenFileName-style pattern isn't suitable.
+                    // Instead: reuse a lightweight prompt with a dedicated dialog class is overkill —
+                    // use the standard Windows Script Host InputBox via a helper, or a minimal dialog.
+                    // Practical approach: ask via a small custom prompt window.
+                    // For reliability without new window classes, store a default suggestion and use
+                    // a simple edit + OK dialog implemented inline via DialogBoxIndirect would be ideal.
+                    // Here we use a pragmatic approach: a message with current value + instruction,
+                    // then accept the codepoint via a simple temporary window.
+                    // --- Minimal glyph codepoint prompt ---
+                    {
+                        // Create a tiny modal dialog on the fly
+                        static thread_local WCHAR s_glyphBuf[32];
+                        wcscpy_s(s_glyphBuf, buf[0] ? buf : L"E767");
+
+                        struct GlyphPrompt {
+                            static INT_PTR CALLBACK Proc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp) {
+                                switch (msg) {
+                                case WM_INITDIALOG: {
+                                    SetWindowTextW(hDlg, L"Segoe Fluent Glyph");
+                                    HWND hEdit = GetDlgItem(hDlg, 1001);
+                                    if (hEdit) {
+                                        SetWindowTextW(hEdit, s_glyphBuf);
+                                        SendMessageW(hEdit, EM_SETSEL, 0, -1);
+                                        SetFocus(hEdit);
+                                    }
+                                    // Center on parent
+                                    RECT rc, prc;
+                                    GetWindowRect(hDlg, &rc);
+                                    HWND parent = GetParent(hDlg);
+                                    if (parent) GetWindowRect(parent, &prc);
+                                    else SystemParametersInfoW(SPI_GETWORKAREA, 0, &prc, 0);
+                                    int w = rc.right - rc.left, h = rc.bottom - rc.top;
+                                    int x = prc.left + ((prc.right - prc.left) - w) / 2;
+                                    int y = prc.top  + ((prc.bottom - prc.top) - h) / 2;
+                                    SetWindowPos(hDlg, nullptr, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+                                    return FALSE;
+                                }
+                                case WM_COMMAND:
+                                    if (LOWORD(wp) == IDOK) {
+                                        GetDlgItemTextW(hDlg, 1001, s_glyphBuf, 32);
+                                        EndDialog(hDlg, IDOK);
+                                        return TRUE;
+                                    }
+                                    if (LOWORD(wp) == IDCANCEL) {
+                                        EndDialog(hDlg, IDCANCEL);
+                                        return TRUE;
+                                    }
+                                    break;
+                                }
+                                return FALSE;
+                            }
+                        };
+
+                        // Build a minimal dialog template in memory
+                        // DLGTEMPLATE + controls: static label, edit, OK, Cancel
+                        alignas(4) BYTE dlgBuf[512] = {};
+                        DLGTEMPLATE* dt = (DLGTEMPLATE*)dlgBuf;
+                        dt->style = DS_MODALFRAME | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU;
+                        dt->cdit  = 4;
+                        dt->x = 0; dt->y = 0; dt->cx = 200; dt->cy = 78;
+
+                        WORD* pw = (WORD*)(dt + 1);
+                        *pw++ = 0; // no menu
+                        *pw++ = 0; // default class
+                        // title
+                        const WCHAR* title = L"Segoe Fluent Glyph";
+                        while (*title) *pw++ = *title++;
+                        *pw++ = 0;
+                        // font
+                        *pw++ = 9; // point size
+                        const WCHAR* font = L"Segoe UI";
+                        while (*font) *pw++ = *font++;
+                        *pw++ = 0;
+
+                        // Align to DWORD
+                        pw = (WORD*)(((uintptr_t)pw + 3) & ~3);
+
+                        auto addCtrl = [&](DWORD style, short x, short y, short cx, short cy,
+                                           WORD id, const WCHAR* cls, const WCHAR* txt) {
+                            pw = (WORD*)(((uintptr_t)pw + 3) & ~3);
+                            DLGITEMTEMPLATE* it = (DLGITEMTEMPLATE*)pw;
+                            it->style = style | WS_CHILD | WS_VISIBLE;
+                            it->dwExtendedStyle = 0;
+                            it->x = x; it->y = y; it->cx = cx; it->cy = cy;
+                            it->id = id;
+                            pw = (WORD*)(it + 1);
+                            *pw++ = 0xFFFF;
+                            *pw++ = (cls[0] == L'E') ? 0x0081 :  // EDIT
+                                    (cls[0] == L'S') ? 0x0082 :  // STATIC
+                                    0x0080;                      // BUTTON
+                            while (*txt) *pw++ = *txt++;
+                            *pw++ = 0;
+                            *pw++ = 0; // no creation data
+                        };
+
+                        addCtrl(SS_LEFT, 10, 10, 180, 12, -1, L"S", L"Codepoint (hex), e.g. E767 or E8BD:");
+                        addCtrl(ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP, 10, 26, 180, 14, 1001, L"E", L"");
+                        addCtrl(BS_DEFPUSHBUTTON | WS_TABSTOP, 50, 50, 50, 16, IDOK, L"B", L"OK");
+                        addCtrl(BS_PUSHBUTTON | WS_TABSTOP, 110, 50, 50, 16, IDCANCEL, L"B", L"Cancel");
+
+                        INT_PTR res = DialogBoxIndirectParamW(
+                            GetModuleHandleW(nullptr), dt, hWnd, GlyphPrompt::Proc, 0);
+                        if (res == IDOK && s_glyphBuf[0]) {
+                            // Validate
+                            UINT cp = ParseGlyphCodepoint(s_glyphBuf);
+                            if (cp) {
+                                // Normalize to uppercase hex without 0x
+                                swprintf_s(s->slots[slot].customPath, L"%X", cp);
+                                RefreshPreview(s, slot);
+                                UINT d = s->dpi;
+                                int sx = s->advancedMode ? SlotsX(d) : 0;
+                                int y = SlotY(slot, d);
+                                RECT ir = {sx+Sc(12,d), y+Sc(20,d), sx+Sc(12,d)+Sc(kIconSz,d)+2, y+Sc(20,d)+Sc(kIconSz,d)+2};
+                                InvalidateRect(hWnd, &ir, TRUE);
+                            } else {
+                                MessageBoxW(hWnd,
+                                    L"Invalid codepoint. Enter a hex value like E767 or E8BD.",
+                                    L"AudioSwap", MB_OK | MB_ICONWARNING);
+                            }
+                        }
+                    }
+                } else {
+                    // Custom .ico file picker
+                    WCHAR path[MAX_PATH] = {};
+                    wcscpy_s(path, s->slots[slot].customPath);
+                    WCHAR title[64]; swprintf_s(title, L"Select Icon for Slot %d", slot + 1);
+                    OPENFILENAMEW ofn = {sizeof(ofn)};
+                    ofn.hwndOwner = hWnd;
+                    ofn.lpstrFilter  = L"Icon Files (*.ico)\0*.ico\0All Files (*.*)\0*.*\0";
+                    ofn.nFilterIndex = 1;
+                    ofn.lpstrFile    = path;
+                    ofn.nMaxFile     = MAX_PATH;
+                    ofn.lpstrTitle   = title;
+                    ofn.Flags = OFN_PATHMUSTEXIST|OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR;
+                    if (GetOpenFileNameW(&ofn)) {
+                        wcscpy_s(s->slots[slot].customPath, path);
+                        RefreshPreview(s, slot);
+                        UINT d = s->dpi;
+                        int sx = s->advancedMode ? SlotsX(d) : 0;
+                        int y = SlotY(slot, d);
+                        RECT ir = {sx+Sc(12,d), y+Sc(20,d), sx+Sc(12,d)+Sc(kIconSz,d)+2, y+Sc(20,d)+Sc(kIconSz,d)+2};
+                        InvalidateRect(hWnd, &ir, TRUE);
+                    }
                 }
 
             } else if (id >= 600 && id < 606 && HIWORD(wParam) == CBN_SELCHANGE) {
@@ -1045,26 +1233,117 @@ namespace AudioSwapGui {
                 int slot = id - 600;
                 int sel  = (int)SendMessageW(s->prioSlots[slot].hIconCombo, CB_GETCURSEL, 0, 0);
                 if (sel >= 0 && sel < kIconCount) s->prioSlots[slot].iconKey = kIconKeys[sel];
-                ShowWindow(s->prioSlots[slot].hBrowseBtn,
-                           s->prioSlots[slot].iconKey == L"custom" ? SW_SHOW : SW_HIDE);
+                bool show = NeedsBrowse(s->prioSlots[slot].iconKey);
+                ShowWindow(s->prioSlots[slot].hBrowseBtn, show ? SW_SHOW : SW_HIDE);
+                if (show) UpdateBrowseButtonText(s->prioSlots[slot].hBrowseBtn, s->prioSlots[slot].iconKey);
                 LayoutControls(s);
 
             } else if (id >= 700 && id < 706) {
-                // Browse for custom priority icon
+                // Browse for custom priority icon OR set glyph
                 int slot = id - 700;
-                WCHAR path[MAX_PATH] = {};
-                wcscpy_s(path, s->prioSlots[slot].customPath);
-                WCHAR title[64]; swprintf_s(title, L"Select Icon for Priority %d", slot + 1);
-                OPENFILENAMEW ofn = {sizeof(ofn)};
-                ofn.hwndOwner = hWnd;
-                ofn.lpstrFilter  = L"Icon Files (*.ico)\0*.ico\0All Files (*.*)\0*.*\0";
-                ofn.nFilterIndex = 1;
-                ofn.lpstrFile    = path;
-                ofn.nMaxFile     = MAX_PATH;
-                ofn.lpstrTitle   = title;
-                ofn.Flags = OFN_PATHMUSTEXIST|OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR;
-                if (GetOpenFileNameW(&ofn))
-                    wcscpy_s(s->prioSlots[slot].customPath, path);
+                if (s->prioSlots[slot].iconKey == L"glyph") {
+                    static thread_local WCHAR s_glyphBuf[32];
+                    wcscpy_s(s_glyphBuf,
+                        s->prioSlots[slot].customPath[0] ? s->prioSlots[slot].customPath : L"E767");
+
+                    struct GlyphPrompt {
+                        static INT_PTR CALLBACK Proc(HWND hDlg, UINT msg, WPARAM wp, LPARAM) {
+                            switch (msg) {
+                            case WM_INITDIALOG: {
+                                SetWindowTextW(hDlg, L"Segoe Fluent Glyph");
+                                HWND hEdit = GetDlgItem(hDlg, 1001);
+                                if (hEdit) {
+                                    SetWindowTextW(hEdit, s_glyphBuf);
+                                    SendMessageW(hEdit, EM_SETSEL, 0, -1);
+                                    SetFocus(hEdit);
+                                }
+                                RECT rc, prc;
+                                GetWindowRect(hDlg, &rc);
+                                HWND parent = GetParent(hDlg);
+                                if (parent) GetWindowRect(parent, &prc);
+                                else SystemParametersInfoW(SPI_GETWORKAREA, 0, &prc, 0);
+                                int w = rc.right - rc.left, h = rc.bottom - rc.top;
+                                SetWindowPos(hDlg, nullptr,
+                                    prc.left + ((prc.right - prc.left) - w) / 2,
+                                    prc.top  + ((prc.bottom - prc.top) - h) / 2,
+                                    0, 0, SWP_NOSIZE | SWP_NOZORDER);
+                                return FALSE;
+                            }
+                            case WM_COMMAND:
+                                if (LOWORD(wp) == IDOK) {
+                                    GetDlgItemTextW(hDlg, 1001, s_glyphBuf, 32);
+                                    EndDialog(hDlg, IDOK);
+                                    return TRUE;
+                                }
+                                if (LOWORD(wp) == IDCANCEL) {
+                                    EndDialog(hDlg, IDCANCEL);
+                                    return TRUE;
+                                }
+                                break;
+                            }
+                            return FALSE;
+                        }
+                    };
+
+                    alignas(4) BYTE dlgBuf[512] = {};
+                    DLGTEMPLATE* dt = (DLGTEMPLATE*)dlgBuf;
+                    dt->style = DS_MODALFRAME | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU;
+                    dt->cdit  = 4;
+                    dt->cx = 200; dt->cy = 78;
+                    WORD* pw = (WORD*)(dt + 1);
+                    *pw++ = 0; *pw++ = 0;
+                    const WCHAR* title = L"Segoe Fluent Glyph";
+                    while (*title) *pw++ = *title++;
+                    *pw++ = 0;
+                    *pw++ = 9;
+                    const WCHAR* font = L"Segoe UI";
+                    while (*font) *pw++ = *font++;
+                    *pw++ = 0;
+
+                    auto addCtrl = [&](DWORD style, short x, short y, short cx, short cy,
+                                       WORD id, WORD clsAtom, const WCHAR* txt) {
+                        pw = (WORD*)(((uintptr_t)pw + 3) & ~3);
+                        DLGITEMTEMPLATE* it = (DLGITEMTEMPLATE*)pw;
+                        it->style = style | WS_CHILD | WS_VISIBLE;
+                        it->x = x; it->y = y; it->cx = cx; it->cy = cy;
+                        it->id = id;
+                        pw = (WORD*)(it + 1);
+                        *pw++ = 0xFFFF;
+                        *pw++ = clsAtom;
+                        while (*txt) *pw++ = *txt++;
+                        *pw++ = 0;
+                        *pw++ = 0;
+                    };
+                    addCtrl(SS_LEFT, 10, 10, 180, 12, (WORD)-1, 0x0082, L"Codepoint (hex), e.g. E767 or E8BD:");
+                    addCtrl(ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP, 10, 26, 180, 14, 1001, 0x0081, L"");
+                    addCtrl(BS_DEFPUSHBUTTON | WS_TABSTOP, 50, 50, 50, 16, IDOK, 0x0080, L"OK");
+                    addCtrl(BS_PUSHBUTTON | WS_TABSTOP, 110, 50, 50, 16, IDCANCEL, 0x0080, L"Cancel");
+
+                    if (DialogBoxIndirectParamW(GetModuleHandleW(nullptr), dt, hWnd,
+                                                GlyphPrompt::Proc, 0) == IDOK && s_glyphBuf[0]) {
+                        UINT cp = ParseGlyphCodepoint(s_glyphBuf);
+                        if (cp)
+                            swprintf_s(s->prioSlots[slot].customPath, L"%X", cp);
+                        else
+                            MessageBoxW(hWnd,
+                                L"Invalid codepoint. Enter a hex value like E767 or E8BD.",
+                                L"AudioSwap", MB_OK | MB_ICONWARNING);
+                    }
+                } else {
+                    WCHAR path[MAX_PATH] = {};
+                    wcscpy_s(path, s->prioSlots[slot].customPath);
+                    WCHAR title[64]; swprintf_s(title, L"Select Icon for Priority %d", slot + 1);
+                    OPENFILENAMEW ofn = {sizeof(ofn)};
+                    ofn.hwndOwner = hWnd;
+                    ofn.lpstrFilter  = L"Icon Files (*.ico)\0*.ico\0All Files (*.*)\0*.*\0";
+                    ofn.nFilterIndex = 1;
+                    ofn.lpstrFile    = path;
+                    ofn.nMaxFile     = MAX_PATH;
+                    ofn.lpstrTitle   = title;
+                    ofn.Flags = OFN_PATHMUSTEXIST|OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR;
+                    if (GetOpenFileNameW(&ofn))
+                        wcscpy_s(s->prioSlots[slot].customPath, path);
+                }
 
             } else if (id == IDOK) {
                 s->deviceCount = (int)SendMessageW(s->hCountCombo, CB_GETCURSEL, 0, 0) + 2;
@@ -1519,6 +1798,16 @@ void LoadUserIconsAndSettings() {
             if (customPath[0]) {
                 g_iconDev[i] = (HICON)LoadImageW(NULL, customPath, IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
             }
+            if (!g_iconDev[i]) {
+                ExtractIconExW(g_ddoresDllPath, 4, nullptr, &g_iconDev[i], 1);
+            }
+        } else if (wcscmp(iconVal, L"glyph") == 0) {
+            swprintf_s(pathKey, L"icon%d_custom_path", i + 1);
+            WCHAR glyphVal[32] = {};
+            Wh_GetStringValue(pathKey, glyphVal, 32);
+            UINT cp = ParseGlyphCodepoint(glyphVal);
+            if (cp)
+                g_iconDev[i] = CreateGlyphIcon(cp, 32);
             if (!g_iconDev[i]) {
                 ExtractIconExW(g_ddoresDllPath, 4, nullptr, &g_iconDev[i], 1);
             }
