@@ -10,11 +10,26 @@
 // ==/WindhawkMod==
 
 // ==WindhawkModReadme==
-/*...*/
+/*
+# Hide Media & Volume in Control Center
+
+Opções disponíveis:
+
+- **Hide media panel** → esconde o player de mídia
+- **Hide volume / mixer** → esconde a barra de volume + botão do mixer
+*/
 // ==/WindhawkModReadme==
 
 // ==WindhawkModSettings==
-/*...*/
+/*
+- hideMedia: true
+  $name: Hide media panel
+  $description: Hide the Media Transport Controls
+
+- hideVolume: true
+  $name: Hide volume / mixer
+  $description: Hide the volume slider and mixer button
+*/
 // ==/WindhawkModSettings==
 
 #include <windows.h>
@@ -70,6 +85,7 @@ struct State {
     winrt::event_token loaded{};
     std::vector<SavedProperty> saved;
     bool applied = false;
+    int volumeRetryCount = 0;
 };
 
 std::mutex g_mutex;
@@ -85,8 +101,8 @@ decltype(&LoadLibraryExW) LoadLibraryExW_Original = nullptr;
 
 UINT_PTR g_retryTimer = 0;
 int g_retryCount = 0;
-constexpr int MAX_RETRIES = 20;          // aumentei de 8 para 20
-constexpr int RETRY_INTERVAL_MS = 2000;  // 2 segundos
+constexpr int MAX_RETRIES = 8;
+constexpr int RETRY_INTERVAL_MS = 1500;
 
 void RevokeLoaded(std::shared_ptr<State> const& state, FrameworkElement const& media) {
     if (state->loaded.value) {
@@ -110,7 +126,7 @@ FrameworkElement FindSlidersGroup(DependencyObject const& root, unsigned depth =
 }
 
 void ApplyHide(std::shared_ptr<State> const& state) noexcept {
-    if (g_unloading || state->applied)
+    if (g_unloading)
         return;
 
     try {
@@ -129,13 +145,14 @@ void ApplyHide(std::shared_ptr<State> const& state) noexcept {
             root = parent;
         }
 
-        // Media
-        if (g_hideMedia && media.Visibility() != Visibility::Collapsed) {
+        // Media (só aplica uma vez)
+        if (g_hideMedia && !state->applied && media.Visibility() != Visibility::Collapsed) {
             state->saved.emplace_back(media, UIElement::VisibilityProperty());
             media.Visibility(Visibility::Collapsed);
         }
 
-        // Volume / Mixer
+        // Volume / Mixer (com retry)
+        bool volumeHidden = false;
         if (g_hideVolume) {
             if (auto sliders = FindSlidersGroup(root)) {
                 if (sliders.Visibility() != Visibility::Collapsed) {
@@ -143,12 +160,37 @@ void ApplyHide(std::shared_ptr<State> const& state) noexcept {
                     sliders.Visibility(Visibility::Collapsed);
                     Wh_Log(L"Volume / Mixer hidden");
                 }
+                volumeHidden = true;
             }
+        } else {
+            volumeHidden = true;
         }
 
-        state->applied = true;
-        RevokeLoaded(state, media);
-        Wh_Log(L"ApplyHide finished");
+        if (volumeHidden || state->volumeRetryCount >= MAX_RETRIES) {
+            state->applied = true;
+            RevokeLoaded(state, media);
+            Wh_Log(L"ApplyHide finished");
+        } else {
+            // Ainda não encontrou o SlidersGroup → agenda mais uma tentativa
+            state->volumeRetryCount++;
+            std::weak_ptr<State> weak = state;
+
+            if (state->dispatcher) {
+                state->dispatcher.RunAsync(
+                    winrt::Windows::UI::Core::CoreDispatcherPriority::Low,
+                    [weak]() {
+                        if (auto s = weak.lock()) {
+                            // Pequeno delay via outro RunAsync aninhado
+                            s->dispatcher.RunAsync(
+                                winrt::Windows::UI::Core::CoreDispatcherPriority::Low,
+                                [weak]() {
+                                    if (auto s2 = weak.lock())
+                                        ApplyHide(s2);
+                                });
+                        }
+                    });
+            }
+        }
     } catch (...) {
         Wh_Log(L"ApplyHide failed: %08X", winrt::to_hresult().value);
         for (auto it = state->saved.rbegin(); it != state->saved.rend(); ++it) {
@@ -293,7 +335,7 @@ bool TryHookControlCenter(bool applyHooks) {
 
         g_hooked = true;
         success = true;
-        Wh_Log(L"Hooks installed successfully");
+        Wh_Log(L"Hooks installed");
     } catch (...) {
         Wh_Log(L"Hook failed: %08X", winrt::to_hresult().value);
     }
@@ -303,18 +345,15 @@ bool TryHookControlCenter(bool applyHooks) {
 }
 
 void CALLBACK RetryTimerProc(HWND, UINT, UINT_PTR, DWORD) {
-    if (g_unloading || g_hooked) {
+    if (g_unloading || g_hooked || g_retryCount >= MAX_RETRIES) {
         if (g_retryTimer) {
             KillTimer(nullptr, g_retryTimer);
             g_retryTimer = 0;
         }
         return;
     }
-
     g_retryCount++;
-    Wh_Log(L"Retry attempt %d/%d", g_retryCount, MAX_RETRIES);
-
-    if (TryHookControlCenter(true) || g_retryCount >= MAX_RETRIES) {
+    if (TryHookControlCenter(true)) {
         if (g_retryTimer) {
             KillTimer(nullptr, g_retryTimer);
             g_retryTimer = 0;
@@ -326,13 +365,11 @@ void StartRetryTimer() {
     if (g_retryTimer || g_hooked || g_unloading) return;
     g_retryCount = 0;
     g_retryTimer = SetTimer(nullptr, 0, RETRY_INTERVAL_MS, RetryTimerProc);
-    Wh_Log(L"Retry timer started");
 }
 
 HMODULE WINAPI LoadLibraryExW_Hook(LPCWSTR name, HANDLE file, DWORD flags) {
     HMODULE module = LoadLibraryExW_Original(name, file, flags);
     if (module && !g_hooked && GetModuleHandleW(L"ControlCenter.dll") == module) {
-        Wh_Log(L"ControlCenter.dll loaded, attempting hook");
         if (!TryHookControlCenter(true))
             StartRetryTimer();
     }
@@ -359,7 +396,6 @@ BOOL Wh_ModInit() {
         return FALSE;
     }
 
-    // Tenta já no início
     if (!TryHookControlCenter(false))
         StartRetryTimer();
 
@@ -367,11 +403,8 @@ BOOL Wh_ModInit() {
 }
 
 void Wh_ModAfterInit() {
-    // Tenta de novo depois que o mod terminou de carregar
-    if (!g_hooked) {
-        if (!TryHookControlCenter(true))
-            StartRetryTimer();
-    }
+    if (!TryHookControlCenter(true))
+        StartRetryTimer();
 }
 
 BOOL Wh_ModSettingsChanged(BOOL* reload) {
