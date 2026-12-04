@@ -2,7 +2,7 @@
 // @id              explorer-single-window-tabs
 // @name            Explorer Single Window Tabs
 // @description     Redirects new File Explorer windows to open as tabs in a single existing window
-// @version         0.8
+// @version         0.9
 // @author          ALMAS CP
 // @github          https://github.com/almas-cp
 // @homepage        https://github.com/almas-cp
@@ -23,19 +23,34 @@ redirected into a **new tab** inside the first (primary) Explorer window.
 
 Hold **Shift** while opening a folder to force a separate window.
 
+## Settings
+
+- **Close button closes current tab**: When enabled, clicking the window's X
+  (or pressing Alt+F4) closes only the current tab if more than one tab is open.
+  The last remaining tab still closes the whole window.
+
 ## Known Limitations
 
-- Control Panel always opens in its own window (by design).
-- Dragging a tab out to detach it will be re-merged. Use **Shift** to
+* Control Panel always opens in its own window (by design).
+* Dragging a tab out to detach it will be re-merged. Use **Shift** to
   open a separate window instead.
 */
 // ==/WindhawkModReadme==
+
+// ==WindhawkModSettings==
+/*
+- closeButtonClosesCurrentTab: true
+  $name: Close button closes current tab
+  $description: When enabled, the window close button (X) and Alt+F4 close only the current tab if multiple tabs are open. The last tab still closes the window.
+*/
+// ==/WindhawkModSettings==
 
 #include <windhawk_utils.h>
 #include <windows.h>
 #include <shlobj.h>
 #include <exdisp.h>
 #include <shlwapi.h>
+#include <commctrl.h>
 #include <string>
 
 // ---------------------------------------------------------------------------
@@ -44,6 +59,7 @@ Hold **Shift** while opening a folder to force a separate window.
 #define WC_CABINET   L"CabinetWClass"
 #define WC_SHELLTAB  L"ShellTabWindowClass"
 #define CMD_NEW_TAB  0xA21B  // Internal Explorer "new tab" command
+#define CMD_CLOSE_TAB 0xA021 // Internal Explorer "close tab" command (Ctrl+W)
 
 // CLSIDs for special windows that should NOT be redirected into tabs
 static const WCHAR kControlPanelCLSID[] =
@@ -51,6 +67,9 @@ static const WCHAR kControlPanelCLSID[] =
 
 static HWND g_lastPrimaryWindow = nullptr;
 static thread_local bool g_creatingExplorerWindow = false;
+
+// Settings
+static bool g_closeButtonClosesCurrentTab = true;
 
 // Forward declaration (needed by RedirectThread before ShowWindow hook)
 using ShowWindow_t = decltype(&ShowWindow);
@@ -62,6 +81,14 @@ struct RedirectInfo {
 };
 
 // ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+static void LoadSettings() {
+    g_closeButtonClosesCurrentTab =
+        Wh_GetIntSetting(L"closeButtonClosesCurrentTab") != 0;
+}
+
+// ---------------------------------------------------------------------------
 // Check whether a path is a normal folder that can be opened as a tab.
 // Returns false for Control Panel and other special shell locations.
 // ---------------------------------------------------------------------------
@@ -69,7 +96,7 @@ static bool IsRedirectablePath(const std::wstring& path) {
     if (path.find(kControlPanelCLSID) != std::wstring::npos)
         return false;
 
-    if (path.compare(0, 9, L"shell:::{" ) == 0)
+    if (path.compare(0, 9, L"shell:::{") == 0)
         return false;
 
     return true;
@@ -95,6 +122,116 @@ static void AbortRedirect(HWND hwnd) {
                  SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
                  SWP_NOACTIVATE | SWP_FRAMECHANGED);
     ShowWindow_Original(hwnd, SW_SHOW);
+}
+
+// ---------------------------------------------------------------------------
+// Count how many tabs belong to a given Explorer window (same HWND in
+// IShellWindows).
+// ---------------------------------------------------------------------------
+static int CountTabsForWindow(HWND targetHwnd) {
+    IShellWindows* pSW = nullptr;
+    if (FAILED(CoCreateInstance(CLSID_ShellWindows, nullptr, CLSCTX_ALL,
+                                IID_PPV_ARGS(&pSW))))
+        return 0;
+
+    long count = 0;
+    pSW->get_Count(&count);
+
+    int tabCount = 0;
+    for (long i = 0; i < count; i++) {
+        VARIANT idx;
+        VariantInit(&idx);
+        idx.vt   = VT_I4;
+        idx.lVal = i;
+
+        IDispatch* pDisp = nullptr;
+        if (FAILED(pSW->Item(idx, &pDisp)) || !pDisp)
+            continue;
+
+        IWebBrowser2* pBrowser = nullptr;
+        if (SUCCEEDED(pDisp->QueryInterface(IID_PPV_ARGS(&pBrowser)))) {
+            SHANDLE_PTR hwndPtr = 0;
+            pBrowser->get_HWND(&hwndPtr);
+            HWND hwnd =
+                reinterpret_cast<HWND>(static_cast<ULONG_PTR>(hwndPtr));
+
+            if (hwnd == targetHwnd)
+                tabCount++;
+
+            pBrowser->Release();
+        }
+        pDisp->Release();
+    }
+    pSW->Release();
+    return tabCount;
+}
+
+// ---------------------------------------------------------------------------
+// Close only the current (active) tab of the given Explorer window.
+// ---------------------------------------------------------------------------
+static bool CloseCurrentTab(HWND cabinetHwnd) {
+    // Active tab is the topmost ShellTabWindowClass child
+    HWND shellTab = FindWindowExW(cabinetHwnd, nullptr, WC_SHELLTAB, nullptr);
+    if (!shellTab) {
+        Wh_Log(L"ShellTabWindowClass not found for close tab on %p", cabinetHwnd);
+        return false;
+    }
+
+    // 0xA021 = internal "close current tab" (same as Ctrl+W)
+    PostMessageW(shellTab, WM_COMMAND, CMD_CLOSE_TAB, 0);
+    Wh_Log(L"Closed current tab on window %p", cabinetHwnd);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Subclass procedure for Explorer windows — intercepts close button / Alt+F4
+// ---------------------------------------------------------------------------
+static LRESULT CALLBACK ExplorerSubclassProc(HWND hWnd,
+                                             UINT uMsg,
+                                             WPARAM wParam,
+                                             LPARAM lParam,
+                                             UINT_PTR uIdSubclass,
+                                             DWORD_PTR /*dwRefData*/) {
+    if (g_closeButtonClosesCurrentTab) {
+        bool isCloseRequest = false;
+
+        if (uMsg == WM_SYSCOMMAND && (wParam & 0xFFF0) == SC_CLOSE)
+            isCloseRequest = true;
+        else if (uMsg == WM_CLOSE)
+            isCloseRequest = true;
+
+        if (isCloseRequest) {
+            int tabs = CountTabsForWindow(hWnd);
+            if (tabs > 1) {
+                CloseCurrentTab(hWnd);
+                return 0;  // swallow the close — keep the window open
+            }
+            // tabs <= 1 → fall through and let the window close normally
+        }
+    }
+
+    if (uMsg == WM_NCDESTROY) {
+        RemoveWindowSubclass(hWnd, ExplorerSubclassProc, uIdSubclass);
+    }
+
+    return DefSubclassProc(hWnd, uMsg, wParam, lParam);
+}
+
+static void SubclassExplorerWindow(HWND hwnd) {
+    if (!IsWindow(hwnd))
+        return;
+
+    WCHAR className[64];
+    if (!GetClassNameW(hwnd, className, ARRAYSIZE(className)) ||
+        wcscmp(className, WC_CABINET) != 0)
+        return;
+
+    // Avoid double-subclassing
+    if (GetWindowSubclass(hwnd, ExplorerSubclassProc, 1, nullptr))
+        return;
+
+    SetWindowSubclass(hwnd, ExplorerSubclassProc, 1, 0);
+    Wh_Log(L"Subclassed Explorer window %p for close-button handling", hwnd);
 }
 
 // ---------------------------------------------------------------------------
@@ -364,7 +501,7 @@ static bool NavigateNewTab(HWND primaryHwnd, const std::wstring& path,
                     VariantInit(&empty);
                     HRESULT hr = E_FAIL;
 
-                    // CLSID paths (e.g. `::{...}`) need PIDL-based navigation
+                    // CLSID paths (e.g. ::{...}) need PIDL-based navigation
                     // because Navigate2 with a BSTR doesn't handle them.
                     if (path.size() >= 3 && path[0] == L':' &&
                         path[1] == L':' && path[2] == L'{') {
@@ -523,14 +660,21 @@ HWND WINAPI CreateWindowExW_Hook(DWORD dwExStyle, LPCWSTR lpClassName,
 
     // Bypass if Shift is held
     if (GetAsyncKeyState(VK_SHIFT) & 0x8000) {
-        return original();
+        HWND hwnd = original();
+        // Still subclass so close-button option works on shift-opened windows
+        if (hwnd)
+            SubclassExplorerWindow(hwnd);
+        return hwnd;
     }
 
     HWND existing = FindExistingExplorer(nullptr);
 
     // First window
     if (!existing) {
-        return original();
+        HWND hwnd = original();
+        if (hwnd)
+            SubclassExplorerWindow(hwnd);
+        return hwnd;
     }
 
     Wh_Log(L"Creating Explorer window");
@@ -583,9 +727,23 @@ BOOL WINAPI ShowWindow_Hook(HWND hWnd, int nCmdShow) {
 }
 
 // ---------------------------------------------------------------------------
+// Enumerate already-open Explorer windows and subclass them
+// ---------------------------------------------------------------------------
+static BOOL CALLBACK EnumExistingExplorers(HWND hwnd, LPARAM /*lParam*/) {
+    WCHAR className[64];
+    if (GetClassNameW(hwnd, className, ARRAYSIZE(className)) &&
+        wcscmp(className, WC_CABINET) == 0) {
+        SubclassExplorerWindow(hwnd);
+    }
+    return TRUE;
+}
+
+// ---------------------------------------------------------------------------
 // Mod lifecycle
 // ---------------------------------------------------------------------------
 BOOL Wh_ModInit() {
+    LoadSettings();
+
     Wh_SetFunctionHook(reinterpret_cast<void*>(CreateWindowExW),
                         reinterpret_cast<void*>(CreateWindowExW_Hook),
                         reinterpret_cast<void**>(&CreateWindowExW_Original));
@@ -593,6 +751,15 @@ BOOL Wh_ModInit() {
                         reinterpret_cast<void*>(ShowWindow_Hook),
                         reinterpret_cast<void**>(&ShowWindow_Original));
     return TRUE;
+}
+
+void Wh_ModAfterInit() {
+    // Subclass any Explorer windows that were already open
+    EnumWindows(EnumExistingExplorers, 0);
+}
+
+void Wh_ModSettingsChanged() {
+    LoadSettings();
 }
 
 void Wh_ModUninit() {}
