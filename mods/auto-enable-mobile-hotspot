@@ -1,0 +1,127 @@
+// ==WindhawkMod==
+// @id              auto-enable-mobile-hotspot
+// @name            Auto Enable Mobile Hotspot
+// @description     Ativa o Hotspot móvel automaticamente quando o Windows inicia
+// @version         1.0
+// @author          beuuno
+// @include         explorer.exe
+// @architecture    x86-64
+// @compilerOptions -lole32 -loleaut32
+// ==/WindhawkMod==
+
+// ==WindhawkModReadme==
+/*
+# Auto Enable Mobile Hotspot
+
+Ativa automaticamente o **Hotspot móvel** do Windows alguns segundos após o login.
+
+### Observações importantes
+- O Windows precisa de alguns segundos para a rede ficar pronta. Por isso existe um atraso configurável.
+- Funciona melhor se você já tiver configurado o Hotspot móvel manualmente pelo menos uma vez (SSID + senha).
+- Se o hotspot não ativar, aumente o valor de **Delay (segundos)** nas configurações da mod.
+*/
+// ==/WindhawkModReadme==
+
+// ==WindhawkModSettings==
+/*
+- DelaySeconds: 20
+  $name: Delay (segundos)
+  $description: Tempo de espera após o login antes de tentar ativar o hotspot (recomendado 15–40)
+*/
+// ==/WindhawkModSettings==
+
+#include <windows.h>
+#include <string>
+
+DWORD g_delaySeconds = 20;
+HANDLE g_thread = nullptr;
+volatile bool g_running = true;
+
+void LoadSettings() {
+    g_delaySeconds = Wh_GetIntSetting(L"DelaySeconds");
+    if (g_delaySeconds < 5) g_delaySeconds = 5;
+    if (g_delaySeconds > 120) g_delaySeconds = 120;
+}
+
+// Comando PowerShell que ativa o Hotspot móvel via API oficial do Windows
+const wchar_t* kPowerShellCommand =
+    L"powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \""
+    L"$connectionProfile = [Windows.Networking.Connectivity.NetworkInformation,Windows.Networking.Connectivity,ContentType=WindowsRuntime]::GetInternetConnectionProfile(); "
+    L"if ($connectionProfile) { "
+    L"$tetheringManager = [Windows.Networking.NetworkOperators.NetworkOperatorTetheringManager,Windows.Networking.NetworkOperators,ContentType=WindowsRuntime]::CreateFromConnectionProfile($connectionProfile); "
+    L"if ($tetheringManager.TetheringOperationalState -ne 1) { "  // 1 = On
+    L"$tetheringManager.StartTetheringAsync() | Out-Null "
+    L"} "
+    L"}\"";
+
+DWORD WINAPI EnableHotspotThread(LPVOID) {
+    Wh_Log(L"Aguardando %u segundos antes de ativar o Hotspot...", g_delaySeconds);
+
+    // Espera em pedaços pequenos para poder ser interrompida se a mod for descarregada
+    for (DWORD i = 0; i < g_delaySeconds * 10 && g_running; i++) {
+        Sleep(100);
+    }
+
+    if (!g_running) {
+        return 0;
+    }
+
+    Wh_Log(L"Tentando ativar o Hotspot móvel...");
+
+    STARTUPINFOW si = { sizeof(si) };
+    PROCESS_INFORMATION pi = {};
+
+    // Cria processo oculto
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
+
+    std::wstring cmd = kPowerShellCommand;
+
+    if (CreateProcessW(
+            nullptr,
+            cmd.data(),
+            nullptr,
+            nullptr,
+            FALSE,
+            CREATE_NO_WINDOW,
+            nullptr,
+            nullptr,
+            &si,
+            &pi))
+    {
+        // Espera no máximo 15 segundos pelo PowerShell
+        WaitForSingleObject(pi.hProcess, 15000);
+        CloseHandle(pi.hProcess);
+        CloseHandle(pi.hThread);
+        Wh_Log(L"Comando de ativação do Hotspot enviado.");
+    } else {
+        Wh_Log(L"Falha ao executar o comando PowerShell. Erro: %u", GetLastError());
+    }
+
+    return 0;
+}
+
+BOOL Wh_ModInit() {
+    Wh_Log(L"> Auto Enable Mobile Hotspot");
+
+    LoadSettings();
+
+    g_running = true;
+    g_thread = CreateThread(nullptr, 0, EnableHotspotThread, nullptr, 0, nullptr);
+
+    return TRUE;
+}
+
+void Wh_ModSettingsChanged() {
+    LoadSettings();
+}
+
+void Wh_ModUninit() {
+    g_running = false;
+    if (g_thread) {
+        WaitForSingleObject(g_thread, 3000);
+        CloseHandle(g_thread);
+        g_thread = nullptr;
+    }
+    Wh_Log(L"<");
+}
